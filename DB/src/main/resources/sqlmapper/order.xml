@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mapper.OrderMapper">
+    <resultMap id="orderResult" type="persistence.dto.OrderDTO">
+        <result property="order_id" column="order_id"/>
+        <result property="user_id" column="user_id"/>
+        <result property="store_id" column="store_id"/>
+        <result property="order_price" column="order_price"/>
+        <result property="order_state" column="order_state"/>
+        <result property="order_orderTime" column="order_orderTime"/>
+        <result property="order_num" column="order_num"/>
+        
+        <collection property="orderMenuList" resultMap="orderMenuList"/>
+        <collection property="orderOptionList" resultMap="orderOptionList"/>
+    </resultMap>
+
+    <resultMap id="orderMenuList" type="persistence.dto.OrderMenuDTO">
+        <result property="orderMenu_id" column="orderMenu_id"/>
+        <result property="order_num" column="order_num"/>
+        <result property="menu_name" column="menu_name"/>
+    </resultMap>
+
+    <resultMap id="orderOptionList" type="persistence.dto.OrderOptionDTO">
+        <result property="orderMenu_id" column="orderMenu_id"/>
+        <result property="option_name" column="option_name"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="orderResult">
+        SELECT *
+        FROM project.order
+    </select>
+
+    <insert id="insertOrder" parameterType="OrderDTO">
+        INSERT INTO project.order (user_id , store_id, order_price, order_state, order_orderTime, order_num)
+        VALUES (#{user_id}, #{store_id}, #{order_price}, "접수 대기", #{order_orderTime}, #{order_num})
+    </insert>
+
+    <select id="selectOrder_store" resultMap="orderResult">
+        SELECT *
+        FROM ordermenu om
+        INNER JOIN project.order o
+        ON om.order_num = o.order_num
+        INNER JOIN orderoption oo
+        ON om.orderMenu_id = oo.orderMenu_id
+        WHERE o.store_id = #{store_id}
+    </select>
+
+    <select id="selectOrder_store_Waiting" resultMap="orderResult">
+        SELECT *
+        FROM ordermenu om
+        INNER JOIN project.order o
+        ON om.order_num = o.order_num
+        INNER JOIN orderoption oo
+        ON om.orderMenu_id = oo.orderMenu_id
+        WHERE o.store_id = #{store_id} AND o.order_state = "접수 대기"
+    </select>
+
+    <select id="selectOrder_store_Delivery" resultMap="orderResult">
+        SELECT *
+        FROM ordermenu om
+        INNER JOIN project.order o
+        ON om.order_num = o.order_num
+        INNER JOIN orderoption oo
+        ON om.orderMenu_id = oo.orderMenu_id
+        WHERE o.store_id = #{store_id} AND o.order_state = "배달중"
+    </select>
+
+    <select id="selectOrder_customer" resultMap="orderResult">
+        SELECT *
+        FROM project.ordermenu om
+        INNER JOIN project.order o
+        ON om.order_num = o.order_num
+        INNER JOIN orderoption oo
+        ON om.orderMenu_id = oo.orderMenu_id
+        WHERE o.user_id = #{user_id}
+        AND (o.order_state = "취소" OR o.order_state = "배달 완료")
+    </select>
+
+    <select id="selectAllOrder_customer" resultMap="orderResult">
+        SELECT *
+        FROM project.ordermenu om
+        INNER JOIN project.order o
+        ON om.order_num = o.order_num
+        INNER JOIN orderoption oo
+        ON om.orderMenu_id = oo.orderMenu_id
+        WHERE o.user_id = #{user_id}
+    </select>
+
+    <select id="selectAllCustomerOrder" resultMap="orderResult">
+        SELECT *
+        FROM project.order
+        WHERE user_id = #{user_id}
+    </select>
+
+    <select id="selectAllCustomerOrderForCancel" resultMap="orderResult">
+        SELECT *
+        FROM project.order
+        WHERE user_id = #{user_id} AND order_state = "접수 대기"
+    </select>
+
+    <select id="selectAllCustomerOrderForReview" resultMap="orderResult">
+        SELECT *
+        FROM project.order
+        WHERE user_id = #{user_id} AND order_state = "배달 완료"
+    </select>
+
+    <update id="updateOrderPrice" parameterType="OrderDTO">
+        UPDATE project.order
+        SET order_price = #{order_price}
+        WHERE order_num = #{order_num}
+    </update>
+
+    <update id="updateOrderState_Complete">
+        UPDATE project.order
+        SET order_state = "배달 완료"
+        WHERE order_id = #{order_id}
+    </update>
+
+    <update id="updateOrderState_Cancle">
+        UPDATE project.order
+        SET order_state = "취소"
+        WHERE order_id = #{order_id}
+    </update>
+
+    <update id="updateOrderState_Delivery">
+        UPDATE project.order
+        SET order_state = "배달중"
+        WHERE order_id = #{order_id}
+    </update>
+
+    <select id="selectOrderMenuWithOrderNum" resultMap="orderMenuList">
+        SELECT *
+        FROM ordermenu
+        WHERE order_num = #{order_num}
+    </select>
+
+
+    <select id="selectOrderOptionWithOrderMenuID" resultMap="orderOptionList">
+        SELECT *
+        FROM orderoption
+        WHERE orderMenu_id = #{orderMenu_id}
+    </select>
+
+</mapper>

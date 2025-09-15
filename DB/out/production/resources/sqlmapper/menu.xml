@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mapper.MenuMapper">
+    <resultMap id="result" type="persistence.dto.MenuDTO">
+        <result property="menu_id" column="menu_id"/>
+        <result property="menu_name" column="menu_name"/>
+        <result property="store_id" column="store_id"/>
+        <result property="menu_name" column="menu_name"/>
+        <result property="menu_price" column="menu_price"/>
+        <result property="menu_quantity" column="menu_quantity"/>
+        <result property="menu_category" column="menu_category"/>
+        <result property="menu_state" column="menu_state"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="result">
+        SELECT * FROM MENU
+    </select>
+
+    <select id="selectStoreMenu" parameterType="int" resultMap="result">
+        SELECT *
+        FROM MENU
+        WHERE store_id = #{store_id} AND menu_state = true
+        ORDER BY menu_category;
+    </select>
+
+    <select id="selectStoreMenuNum" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM MENU
+        WHERE store_id = #{store_id}
+        GROUP BY store_id;
+    </select>
+
+    <select id="selectMenuCategoryList" parameterType="int"  resultMap="result" >
+        SELECT menu_category
+        FROM MENU
+        WHERE store_id = #{store_id}
+        GROUP BY menu_category
+        ORDER BY menu_category
+    </select>
+
+    <select id="selectMenuById" parameterType="int" resultMap="result">
+        SELECT *
+        FROM MENU
+        WHERE menu_id = #{menu_id}
+    </select>
+
+    <select id="selectAllMenuId" resultMap="result">
+        SELECT menu_id FROM menu
+    </select>
+
+    <insert id="menuAdd" parameterType="MenuDTO" useGeneratedKeys="true" keyProperty="menu_id">
+        INSERT INTO project.menu(store_id, menu_name, menu_price, menu_quantity, menu_category, menu_state)
+        VALUES(#{store_id}, #{menu_name}, #{menu_price}, #{menu_quantity}, #{menu_category}, #{menu_state})
+    </insert>
+
+
+    <update id="menuUpdate" parameterType="MenuDTO" keyProperty="menu_id">
+        UPDATE project.menu
+        <set>
+            <if test='menu_name!=""'>
+                menu_name = #{menu_name},
+            </if>
+            <if test='menu_price!=-1'>
+                menu_price = #{menu_price},
+            </if>
+            <if test='menu_quantity!=-1'>
+                menu_quantity = #{menu_quantity},
+            </if>
+            <if test='menu_category!=""'>
+                menu_category = #{menu_category}
+            </if>
+            menu_id = menu_id
+        </set>
+        WHERE menu_id = #{menu_id} AND store_id = #{store_id};
+    </update>
+
+
+    <update id="updateMenuQuantity">
+        UPDATE menu
+        SET menu_quantity = menu_quantity - 1
+        WHERE menu_id = #{menu_id}
+    </update>
+
+    <select id="selectMenu_WaitingAccept" resultMap="result">
+           SELECT *
+           FROM MENU
+           WHERE menu_state = false;
+       </select>
+
+       <update id="updateMenu_Accept">
+           UPDATE project.menu
+           SET menu_state = true
+           WHERE menu_id = #{menu_id}
+       </update>
+
+       <delete id="deleteMenu">
+           DELETE
+           FROM USER
+           WHERE menu_id = #{menu_id}
+       </delete>
+
+
+</mapper>
